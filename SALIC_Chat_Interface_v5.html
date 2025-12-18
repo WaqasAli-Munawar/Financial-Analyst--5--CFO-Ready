@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALIC Financial Intelligence - CFG Ukraine Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1B4F72 0%, #2C5F7F 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 1600px;
+            height: 95vh;
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* ==========================================
+           CHAT HISTORY SIDEBAR (NEW - Dark Theme)
+           ========================================== */
+        .history-sidebar {
+            width: 280px;
+            background: #1a1a2e;
+            border-right: 1px solid #2a2a4a;
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+        
+        .history-header {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        
+        .history-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .history-logo img {
+            height: 40px;
+            width: auto;
+        }
+        
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .new-chat-btn-history {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #F39C12 0%, #E67E22 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .new-chat-btn-history:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
+        }
+        
+        .history-search {
+            padding: 12px 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #2a2a4a;
+            border: 1px solid #3a3a5a;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+        }
+        
+        .search-input::placeholder { color: #888; }
+        .search-input:focus { outline: none; border-color: #F39C12; }
+        
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        
+        .history-date-group { margin-bottom: 16px; }
+        
+        .history-date-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+            font-weight: 600;
+        }
+        
+        .history-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            position: relative;
+        }
+        
+        .history-item:hover { background: #2a2a4a; }
+        .history-item.active { background: #3a3a5a; border-left: 3px solid #F39C12; }
+        
+        .history-item-title {
+            font-size: 13px;
+            color: #fff;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 24px;
+        }
+        
+        .history-item-preview {
+            font-size: 11px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .history-item-delete {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .history-item:hover .history-item-delete { display: flex; }
+        .history-item-delete:hover { background: #e74c3c; color: white; }
+        
+        .history-footer {
+            padding: 16px;
+            border-top: 1px solid #2a2a4a;
+        }
+        
+        .history-actions { display: flex; gap: 8px; }
+        
+        .history-action-btn {
+            flex: 1;
+            padding: 8px;
+            background: #2a2a4a;
+            border: 1px solid #3a3a5a;
+            border-radius: 6px;
+            color: #aaa;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .history-action-btn:hover { background: #3a3a5a; color: white; }
+        
+        .empty-history {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-history-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-history-text { font-size: 13px; }
+
+        /* ==========================================
+           MAIN SIDEBAR (FROM V3)
+           ========================================== */
+        .sidebar {
+            width: 340px;
+            background: #F8F9FA;
+            border-right: 1px solid #E8E8E8;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            background: linear-gradient(135deg, #1B4F72 0%, #2C5F7F 100%);
+            padding: 20px;
+            color: white;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .logo-image {
+            height: 50px;
+            width: auto;
+        }
+        
+        .tagline {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 16px;
+        }
+        
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: #F39C12;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        
+        .new-chat-btn:hover { background: #E67E22; }
+        
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #F0F0F0;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+        
+        .connection-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #E74C3C;
+        }
+        
+        .connection-status.connected .connection-dot { background: #27AE60; }
+        
+        .analytics-legend {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #E8E8E8;
+        }
+        
+        .legend-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        .legend-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+        
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+        
+        .legend-dot.descriptive { background: #3498DB; }
+        .legend-dot.diagnostic { background: #F39C12; }
+        .legend-dot.predictive { background: #9B59B6; }
+        .legend-dot.prescriptive { background: #27AE60; }
+        
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #444;
+            margin: 16px 0 10px;
+        }
+        
+        .query-card {
+            background: white;
+            border: 1px solid #E8E8E8;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .query-card:hover {
+            border-color: #1B4F72;
+            transform: translateX(4px);
+        }
+        
+        .query-category {
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .query-category.descriptive { color: #3498DB; }
+        .query-category.diagnostic { color: #F39C12; }
+        .query-category.predictive { color: #9B59B6; }
+        .query-category.prescriptive { color: #27AE60; }
+        
+        .query-text { font-size: 12px; color: #333; }
+
+        /* ==========================================
+           MAIN CHAT AREA (FROM V3)
+           ========================================== */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #F5F5F5;
+        }
+        
+        .chat-header {
+            padding: 16px 24px;
+            background: white;
+            border-bottom: 1px solid #E8E8E8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1B4F72;
+        }
+        
+        .chat-subtitle {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .header-badges { display: flex; gap: 8px; }
+        
+        .header-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .badge-fabric { background: #EBF5FB; color: #2980B9; }
+        .badge-ai { background: #F5EEF8; color: #8E44AD; }
+        .badge-kb { background: #E8F8F5; color: #1ABC9C; }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .welcome-icon { font-size: 56px; margin-bottom: 16px; }
+        
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1B4F72;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-text {
+            color: #666;
+            font-size: 14px;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar { background: #1B4F72; color: white; }
+        .message.assistant .message-avatar { background: #F39C12; color: white; }
+        
+        .message-content {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        
+        .message.user .message-content {
+            background: #1B4F72;
+            color: white;
+        }
+        
+        .message.user .message-content .message-text {
+            color: white;
+        }
+        
+        .analytics-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        
+        .analytics-badge.descriptive { background: #EBF5FB; color: #2980B9; }
+        .analytics-badge.diagnostic { background: #FEF5E7; color: #D68910; }
+        .analytics-badge.predictive { background: #F5EEF8; color: #7D3C98; }
+        .analytics-badge.prescriptive { background: #E8F8F5; color: #1E8449; }
+        
+        .agent-activity {
+            background: #F8F9FA;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border-left: 3px solid #3498DB;
+        }
+        
+        .agent-activity-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .agent-step {
+            font-size: 11px;
+            color: #555;
+            padding: 2px 0;
+        }
+        
+        .agent-step::before {
+            content: '✓';
+            color: #27AE60;
+            margin-right: 6px;
+        }
+        
+        .message-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .message-text p { margin-bottom: 12px; }
+        .message-text strong { color: #1B4F72; }
+        
+        .message-text table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+        
+        .message-text th, .message-text td {
+            border: 1px solid #E8E8E8;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .message-text th {
+            background: #F5F7FA;
+            font-weight: 600;
+        }
+        
+        .message-text ul, .message-text ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+        
+        .message-text li { margin-bottom: 6px; }
+        
+        .message-text hr {
+            border: none;
+            border-top: 1px solid #E8E8E8;
+            margin: 16px 0;
+        }
+        
+        .message-text h1, .message-text h2, .message-text h3 {
+            color: #1B4F72;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .message-text h1 { font-size: 18px; }
+        .message-text h2 { font-size: 16px; }
+        .message-text h3 { font-size: 14px; }
+        
+        .data-sources {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #E8E8E8;
+        }
+        
+        /* Chart Styles */
+        .chart-container {
+            background: #FAFBFC;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid #E8E8E8;
+        }
+        
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1B4F72;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+        
+        .charts-grid .chart-container {
+            margin: 0;
+        }
+        
+        .charts-grid .chart-wrapper {
+            height: 250px;
+        }
+        
+        @media (max-width: 900px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .data-sources-title {
+            font-size: 10px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        
+        .source-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #EBF5FB;
+            color: #2980B9;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+        
+        .suggestions-container {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #E8E8E8;
+        }
+        
+        .suggestions-title {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .suggestion-chip {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #F0F0F0;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #555;
+            margin: 4px 4px 4px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .suggestion-chip:hover {
+            background: #1B4F72;
+            color: white;
+        }
+        
+        .error-message {
+            background: #FDEDEC;
+            border: 1px solid #F5B7B1;
+            color: #C0392B;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        
+        .error-message code {
+            background: #F8F8F8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Input Area */
+        .chat-input-container {
+            padding: 16px 24px;
+            background: white;
+            border-top: 1px solid #E8E8E8;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: 2px solid #E8E8E8;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+            min-height: 48px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+        
+        .chat-input:focus { border-color: #1B4F72; }
+        
+        .send-button {
+            width: 80px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1B4F72 0%, #2C5F7F 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(27, 79, 114, 0.3);
+        }
+        
+        .send-button:disabled {
+            background: #BDC3C7;
+            cursor: not-allowed;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 0;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .history-sidebar { width: 240px; }
+            .sidebar { width: 300px; }
+        }
+        
+        @media (max-width: 900px) {
+            .history-sidebar { display: none; }
+            .sidebar { width: 280px; }
+        }
+        
+        @media (max-width: 700px) {
+            .sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Chat History Sidebar (NEW) -->
+        <div class="history-sidebar">
+            <div class="history-header">
+                <div class="history-logo">
+                    <img src="data:image/webp;base64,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" alt="SALIC Logo">
+                </div>
+                <div class="history-title">💬 Chat History</div>
+                <button class="new-chat-btn-history" onclick="startNewChat()">
+                    <span>+</span> New Chat
+                </button>
+            </div>
+            
+            <div class="history-search">
+                <input type="text" class="search-input" placeholder="Search conversations..." id="historySearch" oninput="filterHistory()">
+            </div>
+            
+            <div class="history-list" id="historyList">
+                <div class="empty-history">
+                    <div class="empty-history-icon">📝</div>
+                    <div class="empty-history-text">No conversations yet.<br>Start a new chat!</div>
+                </div>
+            </div>
+            
+            <div class="history-footer">
+                <div class="history-actions">
+                    <button class="history-action-btn" onclick="exportHistory()">📥 Export</button>
+                    <button class="history-action-btn" onclick="clearAllHistory()">🗑️ Clear All</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Sidebar (FROM V3) -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <img src="data:image/webp;base64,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" alt="SALIC Logo" class="logo-image">
+                </div>
+                <div class="tagline">SALIC Financial Intelligence Assistant</div>
+                <button class="new-chat-btn" onclick="startNewChat()">
+                    <span>+</span> New Conversation
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="connection-status connected" id="connectionStatus">
+                    <div class="connection-dot"></div>
+                    <span class="connection-text">Checking connection...</span>
+                </div>
+                
+                <div class="analytics-legend">
+                    <div class="legend-title">Analytics Types</div>
+                    <div class="legend-items">
+                        <div class="legend-item"><div class="legend-dot descriptive"></div><span>Descriptive</span></div>
+                        <div class="legend-item"><div class="legend-dot diagnostic"></div><span>Diagnostic</span></div>
+                        <div class="legend-item"><div class="legend-dot predictive"></div><span>Predictive</span></div>
+                        <div class="legend-item"><div class="legend-dot prescriptive"></div><span>Prescriptive</span></div>
+                    </div>
+                </div>
+                
+                <div class="section-title">📊 Descriptive - What Happened?</div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category descriptive">Descriptive</div><div class="query-text">What are the current grain and oilseed market prices?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category descriptive">Descriptive</div><div class="query-text">What is CFG Ukraine's YTD revenue and EBITDA?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category descriptive">Descriptive</div><div class="query-text">Show me the current ratio and liquidity position</div></div>
+                
+                <div class="section-title">🔍 Diagnostic - Why?</div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category diagnostic">Diagnostic</div><div class="query-text">How do current market prices compare to our budget?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category diagnostic">Diagnostic</div><div class="query-text">Why did net income beat budget by $50m?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category diagnostic">Diagnostic</div><div class="query-text">What drove the revenue variance?</div></div>
+                
+                <div class="section-title">🔮 Predictive - What If?</div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category predictive">Predictive</div><div class="query-text">What if wheat prices drop 10% from current levels?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category predictive">Predictive</div><div class="query-text">How would sunflower price changes affect margins?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category predictive">Predictive</div><div class="query-text">What is the FX sensitivity impact?</div></div>
+                
+                <div class="section-title">💡 Prescriptive - What To Do?</div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category prescriptive">Prescriptive</div><div class="query-text">Based on current prices, which crops should we prioritize?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category prescriptive">Prescriptive</div><div class="query-text">How should we optimize crop mix given market conditions?</div></div>
+                <div class="query-card" onclick="sendQuery(this)"><div class="query-category prescriptive">Prescriptive</div><div class="query-text">Recommend CAPEX priorities</div></div>
+            </div>
+        </div>
+        
+        <!-- Main Chat Area -->
+        <div class="chat-main">
+            <div class="chat-header">
+                <div>
+                    <div class="chat-title" id="chatTitleDisplay">CFG Ukraine Analytics</div>
+                    <div class="chat-subtitle">v5.7 Triple-Source RAG: Fabric + KB + Market Data</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div class="header-badges">
+                        <span class="header-badge badge-fabric">◆ Microsoft Fabric</span>
+                        <span class="header-badge badge-kb">📚 Knowledge Base</span>
+                        <span class="header-badge badge-ai">✦ GPT-4o</span>
+                    </div>
+                    <button onclick="exportCurrentChat()" style="padding: 8px 16px; background: #F8F9FA; border: 1px solid #E8E8E8; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px; transition: all 0.2s;" onmouseover="this.style.borderColor='#F39C12'; this.style.color='#F39C12';" onmouseout="this.style.borderColor='#E8E8E8'; this.style.color='inherit';">
+                        📄 Export Chat
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <div class="welcome-icon">📊</div>
+                    <div class="welcome-title">CFG Ukraine Financial Analytics</div>
+                    <div class="welcome-text">
+                        Ask questions about CFG Ukraine's financial performance, crop analytics, 
+                        budget variances, and get AI-powered recommendations.<br><br>
+                        <strong>Your conversations are automatically saved.</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <textarea class="chat-input" id="userInput" placeholder="Ask about revenue, margins, variances, scenarios..." onkeypress="handleKeyPress(event)" oninput="autoResize(this)" rows="1"></textarea>
+                    <button class="send-button" id="sendButton" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        const STORAGE_KEY = 'salic_chat_history_v5';
+        let sessionId = null;
+        let chatHistory = [];
+        let chartCounter = 0;
+        
+        const ANALYTICS_CONFIG = {
+            'DESCRIPTIVE': { icon: '📊', label: 'What Happened?', color: '#3498DB' },
+            'DIAGNOSTIC': { icon: '🔍', label: 'Why?', color: '#F39C12' },
+            'PREDICTIVE': { icon: '🔮', label: 'What If?', color: '#9B59B6' },
+            'PRESCRIPTIVE': { icon: '💡', label: 'What To Do?', color: '#27AE60' }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+            renderHistoryList();
+            checkConnection();
+            setInterval(checkConnection, 30000);
+        });
+
+        // Chat History Functions
+        function loadChatHistory() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) chatHistory = JSON.parse(saved);
+            } catch (e) { chatHistory = []; }
+        }
+
+        function saveChatHistory() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory)); } catch (e) {}
+        }
+
+        function getCurrentChat() {
+            return sessionId ? chatHistory.find(c => c.sessionId === sessionId) : null;
+        }
+
+        function startNewChat() {
+            sessionId = 'session_' + Date.now();
+            chartCounter = 0;
+            chatHistory.unshift({
+                sessionId,
+                title: 'New Conversation',
+                preview: '',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                messages: []
+            });
+            saveChatHistory();
+            renderHistoryList();
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="welcome-message">
+                    <div class="welcome-icon">📊</div>
+                    <div class="welcome-title">CFG Ukraine Financial Analytics</div>
+                    <div class="welcome-text">Ask questions about CFG Ukraine's financial performance, crop analytics, budget variances, and get AI-powered recommendations.<br><br><strong>Your conversations are automatically saved.</strong></div>
+                </div>`;
+            document.getElementById('chatTitleDisplay').textContent = 'New Conversation';
+            document.getElementById('userInput').focus();
+        }
+
+        function loadChat(chatSessionId) {
+            sessionId = chatSessionId;
+            const chat = chatHistory.find(c => c.sessionId === chatSessionId);
+            if (chat) {
+                document.getElementById('chatTitleDisplay').textContent = chat.title;
+                document.getElementById('chatMessages').innerHTML = '';
+                chat.messages.forEach(msg => {
+                    if (msg.role === 'user') appendUserMessage(msg.content);
+                    else appendAssistantMessage(msg.content, msg.classification);
+                });
+                renderHistoryList();
+            }
+        }
+
+        function deleteChat(chatSessionId, event) {
+            event.stopPropagation();
+            if (confirm('Delete this conversation?')) {
+                chatHistory = chatHistory.filter(c => c.sessionId !== chatSessionId);
+                saveChatHistory();
+                if (sessionId === chatSessionId) { sessionId = null; showWelcome(); }
+                renderHistoryList();
+            }
+        }
+
+        function showWelcome() {
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="welcome-message">
+                    <div class="welcome-icon">📊</div>
+                    <div class="welcome-title">CFG Ukraine Financial Analytics</div>
+                    <div class="welcome-text">Ask questions about CFG Ukraine's financial performance, crop analytics, budget variances, and get AI-powered recommendations.<br><br><strong>Your conversations are automatically saved.</strong></div>
+                </div>`;
+            document.getElementById('chatTitleDisplay').textContent = 'CFG Ukraine Analytics';
+        }
+
+        function clearAllHistory() {
+            if (confirm('Delete all conversation history?')) {
+                chatHistory = [];
+                saveChatHistory();
+                sessionId = null;
+                showWelcome();
+                renderHistoryList();
+            }
+        }
+
+        function exportHistory() {
+            const blob = new Blob([JSON.stringify(chatHistory, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `salic_chat_history_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function exportCurrentChat() {
+            const chat = getCurrentChat();
+            if (!chat || chat.messages.length === 0) {
+                alert('No conversation to export. Start a chat first!');
+                return;
+            }
+            
+            let content = `# ${chat.title}\n\n`;
+            content += `**Date:** ${new Date(chat.createdAt).toLocaleString()}\n\n`;
+            content += `**Session ID:** ${chat.sessionId}\n\n`;
+            content += `---\n\n`;
+            
+            chat.messages.forEach(msg => {
+                if (msg.role === 'user') {
+                    content += `## 👤 You\n${msg.content}\n\n`;
+                } else {
+                    content += `## 🤖 SALIC Assistant (${msg.classification || 'DESCRIPTIVE'})\n${msg.content}\n\n`;
+                }
+            });
+            
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `salic_chat_${chat.sessionId.substring(0, 12)}.md`;
+            a.click();
+        }
+
+        function filterHistory() {
+            const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+            document.querySelectorAll('.history-item').forEach(item => {
+                const title = item.querySelector('.history-item-title').textContent.toLowerCase();
+                item.style.display = title.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyList');
+            if (chatHistory.length === 0) {
+                container.innerHTML = '<div class="empty-history"><div class="empty-history-icon">📝</div><div class="empty-history-text">No conversations yet.<br>Start a new chat!</div></div>';
+                return;
+            }
+
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            const groups = {};
+
+            chatHistory.forEach(chat => {
+                const chatDate = new Date(chat.createdAt).toDateString();
+                let label = chatDate === today ? 'Today' : chatDate === yesterday ? 'Yesterday' : new Date(chat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                if (!groups[label]) groups[label] = [];
+                groups[label].push(chat);
+            });
+
+            let html = '';
+            for (const [label, chats] of Object.entries(groups)) {
+                html += `<div class="history-date-group"><div class="history-date-label">${label}</div>`;
+                chats.forEach(chat => {
+                    html += `<div class="history-item ${chat.sessionId === sessionId ? 'active' : ''}" onclick="loadChat('${chat.sessionId}')">
+                        <div class="history-item-title">${escapeHtml(chat.title)}</div>
+                        <div class="history-item-preview">${escapeHtml(chat.preview || 'No messages yet')}</div>
+                        <button class="history-item-delete" onclick="deleteChat('${chat.sessionId}', event)">×</button>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        // Message Functions
+        function appendUserMessage(content) {
+            const container = document.getElementById('chatMessages');
+            const welcome = container.querySelector('.welcome-message');
+            if (welcome) welcome.remove();
+
+            const div = document.createElement('div');
+            div.className = 'message user';
+            div.innerHTML = `<div class="message-avatar">You</div><div class="message-content"><div class="message-text" style="color: white;">${escapeHtml(content)}</div></div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendAssistantMessage(content, classification) {
+            const container = document.getElementById('chatMessages');
+            const config = ANALYTICS_CONFIG[classification] || ANALYTICS_CONFIG['DESCRIPTIVE'];
+
+            const div = document.createElement('div');
+            div.className = 'message assistant';
+            div.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <div class="analytics-badge ${(classification || 'descriptive').toLowerCase()}">
+                        <span>${config.icon}</span> ${classification || 'DESCRIPTIVE'} - ${config.label}
+                    </div>
+                    <div class="message-text">${formatResponse(content)}</div>
+                    <div class="data-sources">
+                        <div class="data-sources-title">Data Sources</div>
+                        <span class="source-tag">Fabric: vw_Fact_Actuals</span>
+                        <span class="source-tag">Knowledge Base: CFG Ukraine</span>
+                    </div>
+                </div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const messageText = input.value.trim();
+
+            if (messageText === '') return;
+            if (!sessionId) startNewChat();
+
+            const chat = getCurrentChat();
+            appendUserMessage(messageText);
+
+            if (chat) {
+                chat.messages.push({ role: 'user', content: messageText, timestamp: new Date().toISOString() });
+                if (chat.messages.length === 1) {
+                    chat.title = messageText.substring(0, 40) + (messageText.length > 40 ? '...' : '');
+                    document.getElementById('chatTitleDisplay').textContent = chat.title;
+                }
+                chat.updatedAt = new Date().toISOString();
+                saveChatHistory();
+                renderHistoryList();
+            }
+
+            input.value = '';
+            input.style.height = 'auto';
+            sendButton.disabled = true;
+
+            // Typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `<div class="message-avatar">AI</div><div class="message-content"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+            document.getElementById('chatMessages').appendChild(typingDiv);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: messageText, session_id: sessionId })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                document.getElementById('typingIndicator')?.remove();
+
+                const classification = data.classification || 'DESCRIPTIVE';
+                const config = ANALYTICS_CONFIG[classification] || ANALYTICS_CONFIG['DESCRIPTIVE'];
+                
+                // Generate chart HTML using chart_data from API
+                const chartHtml = generateCharts(data, classification, messageText);
+                
+                // Build data sources display
+                let sourcesHtml = '';
+                if (data.data_sources && data.data_sources.length > 0) {
+                    data.data_sources.forEach(src => {
+                        if (src.includes('Fabric')) {
+                            sourcesHtml += `<span class="source-tag">🗄️ Fabric (${data.fabric_rows || 0} rows)</span>`;
+                        } else if (src.includes('Knowledge')) {
+                            sourcesHtml += `<span class="source-tag">📚 Knowledge Base</span>`;
+                        } else if (src.includes('UkrAgro') || src.includes('Market')) {
+                            sourcesHtml += `<span class="source-tag">🌾 Market Prices</span>`;
+                        }
+                    });
+                }
+                if (!sourcesHtml) {
+                    sourcesHtml = '<span class="source-tag">No data sources</span>';
+                }
+
+                let responseHtml = `
+                    <div class="message-avatar">AI</div>
+                    <div class="message-content">
+                        <div class="analytics-badge ${classification.toLowerCase()}">
+                            <span>${config.icon}</span> ${classification} - ${config.label}
+                        </div>
+                        <div class="agent-activity">
+                            <div class="agent-activity-title">Agent Processing</div>
+                            <div class="agent-step">Query classified as ${classification}</div>
+                            <div class="agent-step">Retrieved from Fabric: ${data.fabric_rows || 0} records</div>
+                            <div class="agent-step">Knowledge Base sections: ${(data.kb_sections || []).length}</div>
+                            <div class="agent-step">Chart: ${data.chart_type || 'None'}</div>
+                        </div>
+                        ${chartHtml}
+                        <div class="message-text">${formatResponse(data.response || 'No response received.')}</div>
+                        <div class="data-sources">
+                            <div class="data-sources-title">Data Sources</div>
+                            ${sourcesHtml}
+                        </div>`;
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    responseHtml += `<div class="suggestions-container"><div class="suggestions-title">Continue exploring:</div>`;
+                    data.suggestions.forEach(s => {
+                        responseHtml += `<span class="suggestion-chip" onclick="useSuggestion('${escapeHtml(s)}')">${escapeHtml(s)}</span>`;
+                    });
+                    responseHtml += `</div>`;
+                }
+                responseHtml += `</div>`;
+
+                const assistantDiv = document.createElement('div');
+                assistantDiv.className = 'message assistant';
+                assistantDiv.innerHTML = responseHtml;
+                document.getElementById('chatMessages').appendChild(assistantDiv);
+                
+                // Render charts after DOM is updated
+                setTimeout(() => renderCharts(data, classification, messageText), 100);
+
+                if (chat) {
+                    chat.messages.push({ role: 'assistant', content: data.response, classification, timestamp: new Date().toISOString() });
+                    chat.preview = (data.response || '').substring(0, 60);
+                    chat.updatedAt = new Date().toISOString();
+                    saveChatHistory();
+                    renderHistoryList();
+                }
+
+            } catch (error) {
+                document.getElementById('typingIndicator')?.remove();
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'message assistant';
+                errorDiv.innerHTML = `<div class="message-avatar">AI</div><div class="message-content"><div class="error-message"><strong>Connection Error</strong><br/>Could not reach the API server. Please start it with:<br/><code>python api.py</code><br/><br/>Error: ${error.message}</div></div>`;
+                document.getElementById('chatMessages').appendChild(errorDiv);
+                checkConnection();
+            }
+
+            sendButton.disabled = false;
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        // Utility Functions
+        async function checkConnection() {
+            const statusEl = document.getElementById('connectionStatus');
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    statusEl.classList.add('connected');
+                    statusEl.querySelector('.connection-text').textContent = 'Connected to Microsoft Fabric';
+                } else throw new Error('Not connected');
+            } catch (e) {
+                statusEl.classList.remove('connected');
+                statusEl.querySelector('.connection-text').textContent = 'Disconnected - Start API server';
+            }
+        }
+
+        function sendQuery(element) {
+            document.getElementById('userInput').value = element.querySelector('.query-text').textContent;
+            sendMessage();
+        }
+
+        function useSuggestion(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatResponse(text) {
+            if (!text) return '';
+            
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+            text = text.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+            text = text.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+            text = text.replace(/^---$/gm, '<hr>');
+            text = text.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+            text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // Tables
+            const lines = text.split('\n');
+            let inTable = false, tableHtml = '', result = [];
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+                    if (!inTable) { inTable = true; tableHtml = '<table>'; }
+                    const cells = line.split('|').filter(c => c.trim() !== '');
+                    if (cells.every(c => c.trim().match(/^[-:]+$/))) continue;
+                    const tag = tableHtml === '<table>' ? 'th' : 'td';
+                    tableHtml += '<tr>' + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('') + '</tr>';
+                } else {
+                    if (inTable) { tableHtml += '</table>'; result.push(tableHtml); tableHtml = ''; inTable = false; }
+                    result.push(line);
+                }
+            }
+            if (inTable) { tableHtml += '</table>'; result.push(tableHtml); }
+            text = result.join('\n');
+
+            text = text.replace(/^\* (.*)$/gm, '<li>$1</li>');
+            text = text.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+            text = text.replace(/\n\n/g, '</p><p>');
+            text = '<p>' + text + '</p>';
+            text = text.replace(/<p><\/p>/g, '');
+
+            return text;
+        }
+        
+        // ==========================================
+        // CHART GENERATION AND RENDERING (Dynamic)
+        // ==========================================
+        
+        function generateCharts(data, classification, query) {
+            // Use chart_data from API if available
+            const chartData = data.chart_data;
+            
+            // If no chart data from API, return empty
+            if (!chartData || !chartData.labels || chartData.labels.length === 0) {
+                return '';
+            }
+            
+            chartCounter++;
+            const chartId = `chart_${chartCounter}`;
+            
+            // Generate chart HTML
+            let chartHtml = `
+                <div class="chart-container">
+                    <div class="chart-title">📊 ${chartData.title || 'Analysis'}</div>
+                    <div class="chart-wrapper">
+                        <canvas id="${chartId}"></canvas>
+                    </div>
+                </div>
+            `;
+            
+            return chartHtml;
+        }
+        
+        function renderCharts(data, classification, query) {
+            const chartData = data.chart_data;
+            
+            if (!chartData || !chartData.labels || chartData.labels.length === 0) {
+                return; // No chart to render
+            }
+            
+            const canvas = document.getElementById(`chart_${chartCounter}`);
+            if (!canvas) return;
+            
+            const chartType = chartData.chart_type || 'bar_chart';
+            const dataset = chartData.datasets[0] || {};
+            
+            // Default colors
+            const defaultColors = [
+                'rgba(52, 152, 219, 0.8)',
+                'rgba(46, 204, 113, 0.8)',
+                'rgba(243, 156, 18, 0.8)',
+                'rgba(231, 76, 60, 0.8)',
+                'rgba(155, 89, 182, 0.8)',
+                'rgba(52, 73, 94, 0.8)',
+                'rgba(26, 188, 156, 0.8)',
+                'rgba(241, 196, 15, 0.8)'
+            ];
+            
+            // Render based on chart type
+            if (chartType === 'horizontal_bar_chart') {
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: dataset.label || 'Value',
+                            data: dataset.data,
+                            backgroundColor: dataset.backgroundColor || defaultColors.slice(0, chartData.labels.length)
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, title: { display: true, text: dataset.label || 'Amount' } }
+                        }
+                    }
+                });
+            } else if (chartType === 'sensitivity_chart') {
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: dataset.label || 'Impact',
+                            data: dataset.data,
+                            backgroundColor: dataset.data.map(v => 
+                                v < 0 ? 'rgba(231, 76, 60, 0.8)' : 
+                                v > 0 ? 'rgba(46, 204, 113, 0.8)' : 'rgba(149, 165, 166, 0.8)'
+                            )
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { title: { display: true, text: 'Impact ($M)' } },
+                            x: { title: { display: true, text: 'Change' } }
+                        }
+                    }
+                });
+            } else if (chartType === 'waterfall_chart') {
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: dataset.label || 'Amount',
+                            data: dataset.data,
+                            backgroundColor: dataset.backgroundColor || chartData.labels.map((_, i) => 
+                                i === 0 ? 'rgba(52, 152, 219, 0.8)' : 
+                                i === chartData.labels.length - 1 ? 'rgba(155, 89, 182, 0.8)' :
+                                dataset.data[i] >= 0 ? 'rgba(46, 204, 113, 0.8)' : 'rgba(231, 76, 60, 0.8)'
+                            )
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { title: { display: true, text: 'Amount ($M)' } } }
+                    }
+                });
+            } else if (chartType === 'line_chart') {
+                new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: dataset.label || 'Value',
+                            data: dataset.data,
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top' } },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount ($M)' } } }
+                    }
+                });
+            } else if (chartType === 'pie_chart') {
+                new Chart(canvas, {
+                    type: 'pie',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            data: dataset.data,
+                            backgroundColor: defaultColors.slice(0, chartData.labels.length)
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right' } }
+                    }
+                });
+            } else {
+                // Default: bar chart
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: chartData.datasets.map((ds, i) => ({
+                            label: ds.label || `Series ${i+1}`,
+                            data: ds.data,
+                            backgroundColor: ds.backgroundColor || defaultColors[i % defaultColors.length]
+                        }))
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top' } },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount ($M)' } } }
+                    }
+                });
+            }
+        }
+        
+        // Legacy functions (kept for compatibility)
+        
+        function renderForecastBudgetChart(data) {
+            const canvas = document.getElementById(`chart_${chartCounter}`);
+            if (!canvas) return;
+            
+            // June 2025 YTD data from Performance Report
+            let chartData = {
+                labels: ['Revenue', 'Gross Profit', 'EBITDA', 'Net Income'],
+                actual: [252.3, 53.1, 56.2, 24.4],  // YTD Actual ($ millions)
+                budget: [239.4, 4.7, 4.5, -25.5]    // YTD Budget ($ millions)
+            };
+            
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'YTD Actual (Jun 2025)',
+                            data: chartData.actual,
+                            backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'YTD Budget',
+                            data: chartData.budget,
+                            backgroundColor: 'rgba(243, 156, 18, 0.8)',
+                            borderColor: 'rgba(243, 156, 18, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Amount (Million USD)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderFinancialPerformanceChart() {
+            const canvas = document.getElementById(`chart_${chartCounter}`);
+            if (!canvas) return;
+            
+            // June 2025 data from Performance Report
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: ['Revenue', 'EBITDA', 'Net Income'],
+                    datasets: [
+                        {
+                            label: 'YTD Actual (Jun)',
+                            data: [252.3, 56.2, 24.4],
+                            backgroundColor: 'rgba(155, 89, 182, 0.8)'
+                        },
+                        {
+                            label: 'Full Year Forecast',
+                            data: [783.6, 110.6, 45.9],
+                            backgroundColor: 'rgba(52, 152, 219, 0.8)'
+                        },
+                        {
+                            label: 'Full Year Budget',
+                            data: [752.0, 102.1, 37.9],
+                            backgroundColor: 'rgba(243, 156, 18, 0.8)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Amount (Million USD)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderCropMixCharts() {
+            // Pie chart for area distribution - June 2025 Forecast
+            const pieCanvas = document.getElementById(`chart_${chartCounter - 1}`);
+            if (pieCanvas) {
+                new Chart(pieCanvas, {
+                    type: 'pie',
+                    data: {
+                        labels: ['W.Wheat', 'W.OSR', 'Maize', 'Soybean', 'Sunflower', 'W.Barley'],
+                        datasets: [{
+                            data: [39573, 31500, 26457, 49766, 17312, 11527],  // Forecast area ha
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.8)',
+                                'rgba(46, 204, 113, 0.8)',
+                                'rgba(243, 156, 18, 0.8)',
+                                'rgba(231, 76, 60, 0.8)',
+                                'rgba(155, 89, 182, 0.8)',
+                                'rgba(149, 165, 166, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' },
+                            title: { display: true, text: 'Cropping Area (ha)' }
+                        }
+                    }
+                });
+            }
+            
+            // Bar chart for GM per tonne - June 2025 Forecast
+            const barCanvas = document.getElementById(`chart_${chartCounter}`);
+            if (barCanvas) {
+                new Chart(barCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Soybean', 'Sunflower', 'W.OSR', 'W.Wheat', 'W.Barley', 'Maize'],
+                        datasets: [{
+                            label: 'Gross Margin per Tonne ($/t)',
+                            data: [191.64, 151.67, 140.31, 69.50, 67.94, 61.56],  // From GM t sheet
+                            backgroundColor: [
+                                'rgba(231, 76, 60, 0.8)',
+                                'rgba(155, 89, 182, 0.8)',
+                                'rgba(46, 204, 113, 0.8)',
+                                'rgba(52, 152, 219, 0.8)',
+                                'rgba(149, 165, 166, 0.8)',
+                                'rgba(243, 156, 18, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                title: { display: true, text: '$/tonne' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        function renderSensitivityChart(query) {
+            const canvas = document.getElementById(`chart_${chartCounter}`);
+            if (!canvas) return;
+            
+            let crop = 'Wheat';
+            let baseImpact = 6.7; // $6.7M per 10% for wheat
+            if (query.toLowerCase().includes('osr')) { crop = 'OSR'; baseImpact = 5.8; }
+            else if (query.toLowerCase().includes('sunflower')) { crop = 'Sunflower'; baseImpact = 2.9; }
+            else if (query.toLowerCase().includes('maize') || query.toLowerCase().includes('corn')) { crop = 'Maize'; baseImpact = 6.5; }
+            else if (query.toLowerCase().includes('soybean')) { crop = 'Soybean'; baseImpact = 7.7; }
+            
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: ['-20%', '-15%', '-10%', '-5%', 'Base', '+5%', '+10%', '+15%', '+20%'],
+                    datasets: [{
+                        label: `${crop} Price Sensitivity - GM Impact ($M)`,
+                        data: [
+                            -(baseImpact * 2).toFixed(1), 
+                            -(baseImpact * 1.5).toFixed(1), 
+                            -(baseImpact * 1).toFixed(1), 
+                            -(baseImpact * 0.5).toFixed(1), 
+                            0, 
+                            (baseImpact * 0.5).toFixed(1), 
+                            (baseImpact * 1).toFixed(1), 
+                            (baseImpact * 1.5).toFixed(1), 
+                            (baseImpact * 2).toFixed(1)
+                        ],
+                        backgroundColor: (context) => {
+                            const value = context.raw;
+                            return value < 0 ? 'rgba(231, 76, 60, 0.8)' : 'rgba(46, 204, 113, 0.8)';
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Impact on Gross Margin ($M)' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Price Change' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderVarianceChart() {
+            const canvas = document.getElementById(`chart_${chartCounter}`);
+            if (!canvas) return;
+            
+            // Actual variance data from Variances sheet (June 2025)
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: ['Budget NI', 'Gross Profit', 'Admin Cost', 'Sales Cost', 'Other', 'Finance', 'Tax', 'Actual NI'],
+                    datasets: [{
+                        label: 'Net Income Variance Bridge (000 USD)',
+                        data: [-25547, 48360, 2165, 547, -187, -440, -509, 24390],
+                        backgroundColor: [
+                            'rgba(231, 76, 60, 0.8)',    // Budget NI (negative)
+                            'rgba(46, 204, 113, 0.8)',  // Gross Profit (positive)
+                            'rgba(46, 204, 113, 0.8)',  // Admin (positive variance)
+                            'rgba(46, 204, 113, 0.8)',  // Sales (positive variance)
+                            'rgba(231, 76, 60, 0.8)',   // Other (negative)
+                            'rgba(231, 76, 60, 0.8)',   // Finance (negative)
+                            'rgba(231, 76, 60, 0.8)',   // Tax (negative)
+                            'rgba(52, 152, 219, 0.8)'   // Actual NI (result)
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${context.label}: ${(context.raw/1000).toFixed(1)}M USD`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Thousands USD' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
